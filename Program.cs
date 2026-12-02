@@ -12,11 +12,11 @@ namespace Baibaocao.net
             // see https://aka.ms/applicationconfiguration.
             ApplicationConfiguration.Initialize();
             // Dang nhap truoc, dung thi moi mo form chinh
-            using (var login = new LoginForm())
-            {
-                if (login.ShowDialog() != DialogResult.OK)
-                    return;
-            }
+            //using (var login = new LoginForm())
+            //{
+            //    if (login.ShowDialog() != DialogResult.OK)
+            //        return;
+            //}
             Application.Run(new Form1());
         }
     }

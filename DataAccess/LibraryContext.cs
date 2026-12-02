@@ -17,6 +17,9 @@ namespace Baibaocao.net.DataAccess
         public DbSet<Reader> Readers { get; set; }
         public DbSet<Account> Accounts { get; set; }
 
+        public DbSet<Employee> Employees { get; set; }
+        public DbSet<Role> Roles { get; set; }
+
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseMySql(DbConnection.connectionString, ServerVersion.AutoDetect(DbConnection.connectionString));
@@ -39,7 +42,40 @@ namespace Baibaocao.net.DataAccess
 
             modelBuilder.Entity<BookCategory>().HasOne(x => x.Book).WithMany(b => b.BookCategories).HasForeignKey(x => x.BookID);
             modelBuilder.Entity<BookCategory>().HasOne(x => x.Category).WithMany(c => c.bookCategories).HasForeignKey(x => x.CategoryID);
-
+            modelBuilder.Entity<Employee>(entity =>
+            {
+                entity.ToTable("employee");
+                entity.HasKey(e => e.Id);
+                entity.Property(e => e.Gender)
+                .HasColumnName("Gender")
+                .HasConversion<string>();
+                entity.Property(e => e.Id)
+                      .HasColumnName("id");
+                entity.Property(e => e.Employeecode)
+                      .HasColumnName("EmployeeCode");
+                entity.Property(e => e.Fullname)
+                      .HasColumnName("FullName");
+                entity.Property(e => e.Dateofbirth)
+                      .HasColumnName("DateOfBirth");
+                entity.Property(e => e.RoleID)
+                      .HasColumnName("RoleID");
+                entity.Property(e => e.HireDate)
+                      .HasColumnName("HireDate");
+                entity.HasOne(e => e.Role)
+                      .WithMany(r => r.employees)
+                      .HasForeignKey(e => e.RoleID);
+            });
+            modelBuilder.Entity<Role>(entity =>
+            {
+                entity.ToTable("role");
+                entity.HasKey(r => r.Id);
+                entity.Property(r => r.Id)
+                      .HasColumnName("id");
+                entity.Property(r => r.Rolename)
+                      .HasColumnName("RoleName");
+                entity.Property(r => r.Decription)
+                      .HasColumnName("Description");
+            });
             modelBuilder.Entity<Book>().Ignore(b => b.Bookname);
         }
     }

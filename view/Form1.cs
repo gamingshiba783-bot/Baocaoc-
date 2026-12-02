@@ -42,7 +42,7 @@ namespace Baibaocao.net
         {
             dgvBooks.DataSource = bookController.findAll(builder ?? new BookSearchBuilder());
             SetupGrid();
-         }
+        }
         private void SetupGrid()
         {
             dgvBooks.AllowUserToAddRows = false;
@@ -70,16 +70,16 @@ namespace Baibaocao.net
         }
         private void LoadComboBoxes()
         {
-                cboNXB.DataSource = bookController.GetPublishers();
-                cboNXB.DisplayMember = "PublisherName";
-                cboNXB.ValueMember = "Id";
+            cboNXB.DataSource = bookController.GetPublishers();
+            cboNXB.DisplayMember = "PublisherName";
+            cboNXB.ValueMember = "Id";
 
-                cboTacGia.DataSource = bookController.GetAuthors();
-                cboTacGia.DisplayMember = "AuthorName";
-                cboTacGia.ValueMember = "Id";
+            cboTacGia.DataSource = bookController.GetAuthors();
+            cboTacGia.DisplayMember = "AuthorName";
+            cboTacGia.ValueMember = "Id";
 
-                cboTheLoai.DataSource = bookController.GetCategories();
-                cboTheLoai.DisplayMember = "CategoryName";
+            cboTheLoai.DataSource = bookController.GetCategories();
+            cboTheLoai.DisplayMember = "CategoryName";
             cboTheLoai.ValueMember = "Id";
         }
         private void dgvBooks_CellClick(Object sender, DataGridViewCellEventArgs e)
@@ -99,7 +99,8 @@ namespace Baibaocao.net
             try
             {
                 LoadBooks(new BookSearchBuilder { TenSach = txtTimKiem.Text.Trim() });
-            }catch(Exception ex)
+            }
+            catch (Exception ex)
             {
                 MessageBox.Show(ex.InnerException?.Message ?? ex.Message);
             }
@@ -114,7 +115,8 @@ namespace Baibaocao.net
                 ClearForm();
                 LoadBooks();
 
-            }catch(Exception ex)
+            }
+            catch (Exception ex)
             {
                 MessageBox.Show(ex.InnerException?.Message ?? ex.Message);
             }
@@ -131,9 +133,9 @@ namespace Baibaocao.net
             }
             catch (Exception ex) { MessageBox.Show(ex.InnerException?.Message ?? ex.Message); }
         }
-        private void btnXoa_Click(Object sender,EventArgs e)
+        private void btnXoa_Click(Object sender, EventArgs e)
         {
-            if(selectedId == 0)
+            if (selectedId == 0)
             {
                 MessageBox.Show("Hãy chọn sách cần xóa");
                 return;
@@ -145,7 +147,8 @@ namespace Baibaocao.net
                 bookController.Delete(selectedId);
                 ClearForm();
                 LoadBooks();
-            }catch(Exception ex)
+            }
+            catch (Exception ex)
             {
                 MessageBox.Show(ex.InnerException?.Message ?? ex.Message);
             }
@@ -199,7 +202,7 @@ namespace Baibaocao.net
 
         }
 
-     
+
         private void Form1_Load_1(object sender, EventArgs e)
         {
 
@@ -214,5 +217,11 @@ namespace Baibaocao.net
         {
 
         }
+
+        private void readerControl1_Load(object sender, EventArgs e)
+        {
+
+        }
+
     }
 }

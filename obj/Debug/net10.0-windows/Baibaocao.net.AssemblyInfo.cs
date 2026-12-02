@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Baibaocao.net")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e10a846015b7a431af065235c6e222b59c902e93")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+51ccae66421b6c42c59b72832b1c8368238733fd")]
 [assembly: System.Reflection.AssemblyProductAttribute("Baibaocao.net")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Baibaocao.net")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

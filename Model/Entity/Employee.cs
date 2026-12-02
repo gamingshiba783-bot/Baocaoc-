@@ -1,0 +1,25 @@
+﻿using Baibaocao.net.Enums;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Baibaocao.net.Model.Entity
+{
+    public class Employee
+    {
+        public int Id { get; set; }
+        public string Employeecode { get; set; }
+        public string Fullname { get; set; }
+        public DateTime? Dateofbirth { get; set; }
+        public Gender Gender { get; set; }
+        public string Address { get; set; }        
+        public string Password { get; set; }
+        public string Phone { get; set; }
+        public string Email { get; set; }
+        public int RoleID { get; set; }           
+        public Role Role { get; set; }            
+        public DateTime? HireDate { get; set; }
+        public EmployeeStatus Status { get; set; }
+
+    }
+}
