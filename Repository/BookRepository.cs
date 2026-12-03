@@ -110,5 +110,12 @@ namespace Baibaocao.net.Repository
             using (var  db = new LibraryContext())
                 return db.Categories.AsNoTracking().ToList();
         }
+        public int Count()
+        {
+            using (var context = new LibraryContext())   // đổi theo cách bạn đang tạo context
+            {
+                return context.Books.Count();
+            }
+        }
     }
 }

@@ -18,7 +18,7 @@ namespace Baibaocao.net.Repository
                 var today = DateTime.Today;
                 var query = db.LoanDetails
                     .Include(x => x.Book)
-                    .Include(x => x.Returner)
+                    .Include(x => x.EmployeeID)
                     .Include(x => x.Loan).ThenInclude(l => l!.Reader)
                     .AsNoTracking()
                     .AsQueryable();

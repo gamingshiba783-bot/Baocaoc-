@@ -36,5 +36,9 @@ namespace Baibaocao.net.Controller
         {
             return service.findAllRole();
         }
+        public EmployeeDTO Login(string code, string password)
+        {
+            return service.Login(code, password);
+        }
     }
 }

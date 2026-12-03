@@ -1,11 +1,12 @@
-using System;
-using System.Collections.Generic;
 using Baibaocao.net.Converter;
 using Baibaocao.net.Model.DTO;
 using Baibaocao.net.Model.Entity;
 using Baibaocao.net.Model.SearchBuilder;
+using Baibaocao.net.Repository;
 using Baibaocao.net.Repository.Interface;
 using Baibaocao.net.Service.InterfaceService;
+using System;
+using System.Collections.Generic;
 
 namespace Baibaocao.net.Service
 {
@@ -72,5 +73,9 @@ namespace Baibaocao.net.Service
             if (dto.NgayTraThucTe.HasValue && dto.NgayTraThucTe.Value.Date < dto.NgayMuon.Date)
                 throw new Exception("Ngày trả thực tế không thể nhỏ hơn ngày mượn");
         }
+        public int CountBorrowing() => _loanRepository.CountBorrowing();
+        public int CountOverdue() => _loanRepository.CountOverdue();
+        public int SumFine() => _loanRepository.SumFine();
+        public List<LoanDTO> GetRecent(int top) => _loanRepository.GetRecent(top);
     }
 }

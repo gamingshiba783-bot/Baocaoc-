@@ -52,5 +52,9 @@ namespace Baibaocao.net.Controller
         {
             return service.GetBooks();
         }
+        public int CountBorrowing() => service.CountBorrowing();
+        public int CountOverdue() => service.CountOverdue();
+        public int SumFine() => service.SumFine();
+        public List<LoanDTO> GetRecent(int top) => service.GetRecent(top);
     }
 }

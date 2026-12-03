@@ -18,6 +18,9 @@
             btnMenuReaders = new Button();
             btnMenuBooks = new Button();
             btnMenuDashboard = new Button();
+            btnMenuLoans = new Button();
+            btnMenuCatalog = new Button();
+            btnMenuBookStatus = new Button();
             lblLogo = new Label();
             pnlMain = new Panel();
             pnlContent = new Panel();
@@ -66,6 +69,9 @@
             pnlSidebar.BackColor = Color.FromArgb(31, 41, 55);
             pnlSidebar.Controls.Add(btnExit);
             pnlSidebar.Controls.Add(btnMenuEmployees);
+            pnlSidebar.Controls.Add(btnMenuBookStatus);
+            pnlSidebar.Controls.Add(btnMenuCatalog);
+            pnlSidebar.Controls.Add(btnMenuLoans);
             pnlSidebar.Controls.Add(btnMenuReaders);
             pnlSidebar.Controls.Add(btnMenuBooks);
             pnlSidebar.Controls.Add(btnMenuDashboard);
@@ -130,6 +136,36 @@
             btnMenuDashboard.TabIndex = 5;
             btnMenuDashboard.Text = "🏠   Tổng quan";
             btnMenuDashboard.Click += btnMenuDashboard_Click;
+            // 
+            // btnMenuLoans
+            // 
+            btnMenuLoans.Dock = DockStyle.Top;
+            btnMenuLoans.ForeColor = SystemColors.ButtonHighlight;
+            btnMenuLoans.Name = "btnMenuLoans";
+            btnMenuLoans.Size = new Size(210, 54);
+            btnMenuLoans.TabIndex = 6;
+            btnMenuLoans.Text = "📋   Mượn trả";
+            btnMenuLoans.Click += btnMenuLoans_Click;
+            // 
+            // btnMenuCatalog
+            // 
+            btnMenuCatalog.Dock = DockStyle.Top;
+            btnMenuCatalog.ForeColor = SystemColors.ButtonHighlight;
+            btnMenuCatalog.Name = "btnMenuCatalog";
+            btnMenuCatalog.Size = new Size(210, 54);
+            btnMenuCatalog.TabIndex = 7;
+            btnMenuCatalog.Text = "🗂   Danh mục";
+            btnMenuCatalog.Click += btnMenuCatalog_Click;
+            // 
+            // btnMenuBookStatus
+            // 
+            btnMenuBookStatus.Dock = DockStyle.Top;
+            btnMenuBookStatus.ForeColor = SystemColors.ButtonHighlight;
+            btnMenuBookStatus.Name = "btnMenuBookStatus";
+            btnMenuBookStatus.Size = new Size(210, 54);
+            btnMenuBookStatus.TabIndex = 8;
+            btnMenuBookStatus.Text = "📊   Tình trạng sách";
+            btnMenuBookStatus.Click += btnMenuBookStatus_Click;
             // 
             // lblLogo
             // 
@@ -517,5 +553,8 @@
         private Button btnTimKiem;
         private ReaderControl readerControl1;
         private EmployeeControl employeeControl1;
+        private Button btnMenuLoans;
+        private Button btnMenuCatalog;
+        private Button btnMenuBookStatus;
     }
 }

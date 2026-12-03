@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using System.ComponentModel;
 using Baibaocao.net.Controller;
 using Baibaocao.net.Model.DTO;
 using Baibaocao.net.Model.SearchBuilder;
@@ -9,172 +10,573 @@ namespace Baibaocao.net.view
 {
     public class BookStatusControl : UserControl
     {
-        private readonly BookStatusController controller = new BookStatusController();
+        private readonly BookStatusController controller =
+            new BookStatusController();
+
         private int selectedId = 0;
 
         private sealed class StateItem
         {
             public string Text { get; set; } = "";
             public int? Value { get; set; }
+
             public override string ToString() => Text;
         }
 
-        private readonly Panel panelSearch = new Panel();
-        private readonly TextBox txtTimKiem = new TextBox();
-        private readonly ComboBox cboLocTrangThai = new ComboBox();
-        private readonly ComboBox cboLocTinhTrang = new ComboBox();
-        private readonly Button btnTimKiem = new Button();
-        private readonly DataGridView dgv = new DataGridView();
-        private readonly Panel panelEdit = new Panel();
-        private readonly Label lblChon = new Label();
-        private readonly ComboBox cboTinhTrang = new ComboBox();
-        private readonly NumericUpDown nudTienPhat = new NumericUpDown();
-        private readonly Button btnLuu = new Button();
+        private DataGridView dgv = null!;
+
+        private TextBox txtTimKiem = null!;
+
+        private ComboBox cboLocTrangThai = null!;
+        private ComboBox cboLocTinhTrang = null!;
+        private ComboBox cboTinhTrang = null!;
+
+        private NumericUpDown nudTienPhat = null!;
+
+        private Label lblChon = null!;
+
+        private Button btnTimKiem = null!;
+        private Button btnLuu = null!;
+        private Button btnLamMoi = null!;
 
         public BookStatusControl()
         {
-            Size = new Size(789, 418);
+            Dock = DockStyle.Fill;
+            BackColor = UiTheme.Background;
+            Font = new Font("Segoe UI", 10F);
+
             BuildUi();
-            Load += (s, e) => { if (!DesignMode) RefreshData(); };
+
+            Load += (s, e) =>
+            {
+                if (LicenseManager.UsageMode ==
+                    LicenseUsageMode.Designtime) return;
+
+                RefreshData();
+            };
         }
+
+        // =====================================================
+        // GIAO DIỆN
+        // =====================================================
 
         private void BuildUi()
         {
-            panelSearch.BackColor = SystemColors.GradientInactiveCaption;
-            panelSearch.SetBounds(7, 4, 775, 46);
+            // ================= THANH TÌM KIẾM =================
 
-            txtTimKiem.PlaceholderText = "Tìm sách / độc giả...";
-            txtTimKiem.SetBounds(10, 11, 200, 23);
+            var pnlTop = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 65,
+                BackColor = Color.White
+            };
 
-            cboLocTrangThai.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboLocTrangThai.SetBounds(220, 11, 130, 23);
-            cboLocTrangThai.Items.Add(new StateItem { Text = "Tất cả trạng thái", Value = null });
-            cboLocTrangThai.Items.Add(new StateItem { Text = "Chưa trả", Value = 1 });
-            cboLocTrangThai.Items.Add(new StateItem { Text = "Quá hạn", Value = 2 });
-            cboLocTrangThai.Items.Add(new StateItem { Text = "Đã trả", Value = 3 });
+            var pnlSearch = new Panel
+            {
+                Dock = DockStyle.Fill,
+                Padding = new Padding(10)
+            };
+
+            var flow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Left,
+                Width = 450,
+                Padding = new Padding(0, 5, 0, 0),
+                WrapContents = false
+            };
+
+            txtTimKiem = new TextBox
+            {
+                Width = 220,
+                Height = 30,
+                Margin = new Padding(3, 5, 8, 0),
+                PlaceholderText = "Tìm sách / độc giả..."
+            };
+
+            btnTimKiem = MakeButton(
+                "⌕ Tìm kiếm", UiTheme.Accent, 100);
+
+            btnTimKiem.Margin = new Padding(3, 2, 8, 0);
+
+            btnLamMoi = MakeButton(
+                "⟳ Làm mới", UiTheme.Gray, 100);
+
+            btnLamMoi.Margin = new Padding(3, 2, 8, 0);
+
+            flow.Controls.AddRange(new Control[]
+            {
+                txtTimKiem,
+                btnTimKiem,
+                btnLamMoi
+            });
+
+            pnlSearch.Controls.Add(flow);
+            pnlTop.Controls.Add(pnlSearch);
+
+            // ================= FORM BÊN PHẢI =================
+
+            var pnlForm = new Panel
+            {
+                Dock = DockStyle.Right,
+                Width = 340,
+                BackColor = Color.White,
+                Padding = new Padding(14)
+            };
+
+            var lblTitle = new Label
+            {
+                Text = "Thông tin sách trả",
+                Dock = DockStyle.Top,
+                Height = 42,
+                Font = new Font("Segoe UI Semibold", 12F),
+                ForeColor = UiTheme.Sidebar
+            };
+
+            var tbl = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 2,
+                RowCount = 0,
+                AutoScroll = true
+            };
+
+            tbl.ColumnStyles.Add(
+                new ColumnStyle(SizeType.Absolute, 110));
+
+            tbl.ColumnStyles.Add(
+                new ColumnStyle(SizeType.Percent, 100));
+
+            // Lọc trạng thái
+            cboLocTrangThai = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
+
+            cboLocTrangThai.Items.AddRange(new object[]
+            {
+                new StateItem
+                {
+                    Text = "Tất cả trạng thái",
+                    Value = null
+                },
+                new StateItem
+                {
+                    Text = "Chưa trả",
+                    Value = 1
+                },
+                new StateItem
+                {
+                    Text = "Quá hạn",
+                    Value = 2
+                },
+                new StateItem
+                {
+                    Text = "Đã trả",
+                    Value = 3
+                }
+            });
+
             cboLocTrangThai.SelectedIndex = 0;
 
-            cboLocTinhTrang.DropDownStyle = ComboBoxStyle.DropDownList;
-            cboLocTinhTrang.SetBounds(360, 11, 130, 23);
-            cboLocTinhTrang.Items.AddRange(new object[] { "Tất cả tình trạng", "Tốt", "Hư hỏng", "Mất" });
+            // Lọc tình trạng
+            cboLocTinhTrang = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
+
+            cboLocTinhTrang.Items.AddRange(new object[]
+            {
+                "Tất cả tình trạng",
+                "Tốt",
+                "Hư hỏng",
+                "Mất"
+            });
+
             cboLocTinhTrang.SelectedIndex = 0;
 
-            btnTimKiem.Text = "Tìm kiếm";
-            btnTimKiem.SetBounds(500, 8, 90, 30);
-            btnTimKiem.Click += (s, e) => LoadData();
+            // Thông tin sách được chọn
+            lblChon = new Label
+            {
+                Text = "Chưa chọn chi tiết sách",
+                Dock = DockStyle.Fill,
+                ForeColor = UiTheme.Gray,
+                AutoSize = false
+            };
 
-            panelSearch.Controls.AddRange(new Control[] { txtTimKiem, cboLocTrangThai, cboLocTinhTrang, btnTimKiem });
+            // Tình trạng sách
+            cboTinhTrang = new ComboBox
+            {
+                DropDownStyle = ComboBoxStyle.DropDownList
+            };
 
-            dgv.SetBounds(7, 56, 775, 304);
-            dgv.CellClick += Dgv_CellClick;
+            cboTinhTrang.Items.AddRange(new object[]
+            {
+                "Tốt",
+                "Hư hỏng",
+                "Mất"
+            });
 
-            panelEdit.BackColor = SystemColors.GradientActiveCaption;
-            panelEdit.SetBounds(7, 366, 775, 46);
-
-            lblChon.AutoSize = false;
-            lblChon.Text = "Chọn một dòng để cập nhật";
-            lblChon.TextAlign = ContentAlignment.MiddleLeft;
-            lblChon.SetBounds(10, 11, 300, 23);
-
-            var lblTt = new Label { Text = "Tình trạng", AutoSize = true, Location = new Point(320, 15) };
-            cboTinhTrang.SetBounds(390, 11, 110, 23);
-            cboTinhTrang.Items.AddRange(new object[] { "", "Tốt", "Hư hỏng", "Mất" });
             cboTinhTrang.SelectedIndex = 0;
 
-            var lblPhat = new Label { Text = "Tiền phạt", AutoSize = true, Location = new Point(515, 15) };
-            nudTienPhat.SetBounds(580, 11, 90, 23);
-            nudTienPhat.Maximum = 100000000;
-            nudTienPhat.Increment = 1000;
+            // Tiền phạt
+            nudTienPhat = new NumericUpDown
+            {
+                Minimum = 0,
+                Maximum = 100000000,
+                Increment = 1000,
+                ThousandsSeparator = true,
+                Dock = DockStyle.Fill
+            };
 
-            btnLuu.Text = "Lưu";
-            btnLuu.SetBounds(685, 8, 80, 30);
-            btnLuu.Click += btnLuu_Click;
+            // Ghi chú
+            var lblNote = new Label
+            {
+                Text = "Nhập số tiền phạt nếu sách bị hư hỏng hoặc mất.",
+                Dock = DockStyle.Fill,
+                ForeColor = UiTheme.Gray,
+                Font = new Font("Segoe UI", 8.5F),
+                AutoSize = false
+            };
 
-            panelEdit.Controls.AddRange(new Control[] { lblChon, lblTt, cboTinhTrang, lblPhat, nudTienPhat, btnLuu });
+            // Thêm các dòng vào form
+            AddRow(tbl, "Lọc trạng thái", cboLocTrangThai);
+            AddRow(tbl, "Lọc tình trạng", cboLocTinhTrang);
+            AddRow(tbl, "Chi tiết sách", lblChon, 65);
+            AddRow(tbl, "Tình trạng sách", cboTinhTrang);
+            AddRow(tbl, "Tiền phạt (VNĐ)", nudTienPhat);
+            AddRow(tbl, "Ghi chú", lblNote, 65);
 
-            Controls.Add(panelSearch);
+            // Nút lưu
+            btnLuu = MakeButton(
+                "✓ Lưu cập nhật", UiTheme.Success, 250);
+
+            btnLuu.Dock = DockStyle.Bottom;
+            btnLuu.Height = 42;
+
+            // Add vào form
+            pnlForm.Controls.Add(tbl);
+            pnlForm.Controls.Add(btnLuu);
+            pnlForm.Controls.Add(lblTitle);
+
+            // ================= BẢNG DỮ LIỆU =================
+
+            dgv = new DataGridView
+            {
+                Dock = DockStyle.Fill
+            };
+
+            UiTheme.StyleGrid(dgv);
+
+            // ================= ADD CONTROL =================
+
             Controls.Add(dgv);
-            Controls.Add(panelEdit);
+
+            Controls.Add(new Panel
+            {
+                Dock = DockStyle.Right,
+                Width = 10,
+                BackColor = UiTheme.Background
+            });
+
+            Controls.Add(pnlForm);
+
+            Controls.Add(new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 10,
+                BackColor = UiTheme.Background
+            });
+
+            Controls.Add(pnlTop);
+
+            // ================= SỰ KIỆN =================
+
+            btnTimKiem.Click += (s, e) => LoadData();
+
+            btnLamMoi.Click += (s, e) =>
+            {
+                txtTimKiem.Clear();
+
+                cboLocTrangThai.SelectedIndex = 0;
+                cboLocTinhTrang.SelectedIndex = 0;
+
+                RefreshData();
+            };
+
+            txtTimKiem.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Enter)
+                {
+                    e.SuppressKeyPress = true;
+                    LoadData();
+                }
+            };
+
+            // Khi thay đổi bộ lọc thì tự động tìm kiếm
+            cboLocTrangThai.SelectedIndexChanged += (s, e) =>
+            {
+                if (IsHandleCreated)
+                    LoadData();
+            };
+
+            cboLocTinhTrang.SelectedIndexChanged += (s, e) =>
+            {
+                if (IsHandleCreated)
+                    LoadData();
+            };
+
+            dgv.CellClick += Dgv_CellClick;
+
+            btnLuu.Click += btnLuu_Click;
         }
+
+        // =====================================================
+        // THÊM DÒNG FORM
+        // =====================================================
+
+        private static void AddRow(
+            TableLayoutPanel tbl,
+            string label,
+            Control input,
+            int height = 48)
+        {
+            int row = tbl.RowCount++;
+
+            tbl.RowStyles.Add(
+                new RowStyle(SizeType.Absolute, height));
+
+            var lbl = new Label
+            {
+                Text = label,
+                AutoSize = true,
+                Anchor = AnchorStyles.Left,
+                ForeColor = UiTheme.Gray
+            };
+
+            input.Dock = DockStyle.Fill;
+            input.Margin = new Padding(3, 8, 3, 8);
+
+            tbl.Controls.Add(lbl, 0, row);
+            tbl.Controls.Add(input, 1, row);
+        }
+
+        // =====================================================
+        // TẠO BUTTON
+        // =====================================================
+
+        private static Button MakeButton(
+            string text,
+            Color color,
+            int width)
+        {
+            var btn = new Button
+            {
+                Text = text,
+                Width = width,
+                Height = 38
+            };
+
+            UiTheme.StyleButton(btn, color);
+
+            return btn;
+        }
+
+        // =====================================================
+        // LOAD DATA
+        // =====================================================
 
         public void RefreshData()
         {
-            try
-            {
-                LoadData();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.InnerException?.Message ?? ex.Message);
-            }
+            if (LicenseManager.UsageMode ==
+                LicenseUsageMode.Designtime) return;
+
+            LoadData();
+            ClearForm();
         }
 
         private void LoadData()
         {
-            var condition = cboLocTinhTrang.SelectedIndex > 0 ? cboLocTinhTrang.Text : null;
-            dgv.DataSource = controller.findAll(new BookStatusSearchBuilder
+            try
             {
-                Keyword = txtTimKiem.Text.Trim(),
-                State = (cboLocTrangThai.SelectedItem as StateItem)?.Value,
-                Condition = condition
-            });
-            SetupGrid();
-            selectedId = 0;
-            lblChon.Text = "Chọn một dòng để cập nhật";
+                var condition =
+                    cboLocTinhTrang.SelectedIndex > 0
+                    ? cboLocTinhTrang.Text
+                    : null;
+
+                dgv.DataSource = controller.findAll(
+                    new BookStatusSearchBuilder
+                    {
+                        Keyword = txtTimKiem.Text.Trim(),
+
+                        State = (cboLocTrangThai.SelectedItem
+                            as StateItem)?.Value,
+
+                        Condition = condition
+                    });
+
+                SetupGrid();
+
+                selectedId = 0;
+
+                lblChon.Text = "Chưa chọn chi tiết sách";
+
+                nudTienPhat.Value = 0;
+
+                if (cboTinhTrang.Items.Count > 0)
+                    cboTinhTrang.SelectedIndex = 0;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    ex.InnerException?.Message ?? ex.Message,
+                    "Lỗi",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
+            }
         }
+
+        // =====================================================
+        // CẤU HÌNH BẢNG
+        // =====================================================
 
         private void SetupGrid()
         {
             dgv.AllowUserToAddRows = false;
             dgv.ReadOnly = true;
             dgv.RowHeadersVisible = false;
-            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+
+            dgv.SelectionMode =
+                DataGridViewSelectionMode.FullRowSelect;
+
+            dgv.MultiSelect = false;
+
+            dgv.AutoSizeColumnsMode =
+                DataGridViewAutoSizeColumnsMode.Fill;
+
             dgv.BackgroundColor = Color.White;
 
             SetHeader("Ma", "Mã", 35);
             SetHeader("TenSach", "Tên sách", 140);
             SetHeader("DocGia", "Độc giả", 100);
+
             SetHeader("NgayMuon", "Ngày mượn", 75, "dd/MM/yyyy");
             SetHeader("HanTra", "Hạn trả", 75, "dd/MM/yyyy");
             SetHeader("NgayTra", "Ngày trả", 75, "dd/MM/yyyy");
+
             SetHeader("TinhTrang", "Tình trạng", 70);
             SetHeader("TienPhat", "Tiền phạt", 65, "N0");
+
             SetHeader("NhanVienNhan", "NV nhận", 85);
             SetHeader("TrangThai", "Trạng thái", 70);
-            if (dgv.Columns["LoanId"] != null) dgv.Columns["LoanId"].Visible = false;
+
+            if (dgv.Columns["LoanId"] != null)
+                dgv.Columns["LoanId"]!.Visible = false;
         }
 
-        private void SetHeader(string col, string text, float weight, string? format = null)
+        private void SetHeader(
+            string col,
+            string text,
+            float weight,
+            string? format = null)
         {
             var c = dgv.Columns[col];
+
             if (c == null) return;
+
             c.HeaderText = text;
             c.FillWeight = weight;
-            if (!string.IsNullOrEmpty(format)) c.DefaultCellStyle.Format = format;
+
+            if (!string.IsNullOrEmpty(format))
+                c.DefaultCellStyle.Format = format;
         }
 
-        private void Dgv_CellClick(object? sender, DataGridViewCellEventArgs e)
+        // =====================================================
+        // CHỌN DÒNG
+        // =====================================================
+
+        private void Dgv_CellClick(
+            object? sender,
+            DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0) return;
-            if (dgv.Rows[e.RowIndex].DataBoundItem is not BookStatusDTO dto) return;
+
+            if (dgv.Rows[e.RowIndex].DataBoundItem
+                is not BookStatusDTO dto)
+                return;
+
             selectedId = dto.Ma;
-            lblChon.Text = $"#{dto.Ma} - {dto.TenSach} ({dto.DocGia})";
+
+            lblChon.Text =
+                $"Mã: {dto.Ma}\n{dto.TenSach} - {dto.DocGia}";
+
             cboTinhTrang.Text = dto.TinhTrang;
-            nudTienPhat.Value = Math.Min(nudTienPhat.Maximum, Math.Max(0, dto.TienPhat));
+
+            nudTienPhat.Value = Math.Min(
+                nudTienPhat.Maximum,
+                Math.Max(0, dto.TienPhat));
         }
 
-        private void btnLuu_Click(object? sender, EventArgs e)
+        // =====================================================
+        // LƯU CẬP NHẬT
+        // =====================================================
+
+        private void btnLuu_Click(
+            object? sender,
+            EventArgs e)
         {
+            if (selectedId <= 0)
+            {
+                MessageBox.Show(
+                    "Vui lòng chọn sách cần cập nhật!",
+                    "Thông báo",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+
+                return;
+            }
+
             try
             {
-                controller.UpdateCondition(selectedId, cboTinhTrang.Text, (int)nudTienPhat.Value);
+                controller.UpdateCondition(
+                    selectedId,
+                    cboTinhTrang.Text,
+                    (int)nudTienPhat.Value);
+
+                MessageBox.Show(
+                    "Cập nhật thông tin sách trả thành công!",
+                    "Thông báo",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Information);
+
                 LoadData();
+                ClearForm();
             }
             catch (Exception ex)
             {
-                MessageBox.Show(ex.InnerException?.Message ?? ex.Message);
+                MessageBox.Show(
+                    ex.InnerException?.Message ?? ex.Message,
+                    "Lỗi",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error);
             }
+        }
+
+        // =====================================================
+        // LÀM MỚI FORM
+        // =====================================================
+
+        private void ClearForm()
+        {
+            selectedId = 0;
+
+            lblChon.Text = "Chưa chọn chi tiết sách";
+
+            nudTienPhat.Value = 0;
+
+            if (cboTinhTrang.Items.Count > 0)
+                cboTinhTrang.SelectedIndex = 0;
+
+            dgv.ClearSelection();
         }
     }
 }

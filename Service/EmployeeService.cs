@@ -1,4 +1,5 @@
 ﻿using Baibaocao.net.Converter;
+using Baibaocao.net.Enums;
 using Baibaocao.net.Model.DTO;
 using Baibaocao.net.Model.Entity;
 using Baibaocao.net.Model.SearchBuilder;
@@ -89,6 +90,22 @@ namespace Baibaocao.net.Service
         public List<Role> findAllRole()
         {
             return _employeeRepository.findAllRole();
+        }
+        public EmployeeDTO Login(string code, string password)
+        {
+            if (string.IsNullOrWhiteSpace(code) || string.IsNullOrEmpty(password))
+                throw new Exception("Hãy nhập mã nhân viên và mật khẩu");
+
+            var emp = _employeeRepository.FindByCode(code.Trim());
+            if (emp == null || emp.Password != password)
+                throw new Exception("Sai mã nhân viên hoặc mật khẩu");
+
+            if (emp.Status != EmployeeStatus.DangLamViec)
+                throw new Exception("Nhân viên này đã ngừng làm việc");
+            if (!string.Equals(emp.Role?.Rolename, "ADMIN", StringComparison.OrdinalIgnoreCase))
+                throw new Exception("Chỉ tài khoản admin mới được đăng nhập");
+
+            return EmployeeConverter.ToDTO(emp);
         }
     }
 }

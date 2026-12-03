@@ -41,5 +41,9 @@ namespace Baibaocao.net.Controller
         {
            return service.GetCategories();
         }
+        public int Count()
+        {
+            return service.Count();
+        }
     }
 }

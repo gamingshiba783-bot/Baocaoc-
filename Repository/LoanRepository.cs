@@ -1,11 +1,13 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using Baibaocao.net.DataAccess;
+using Baibaocao.net.Enums;
+using Baibaocao.net.Model.DTO;
 using Baibaocao.net.Model.Entity;
 using Baibaocao.net.Model.SearchBuilder;
 using Baibaocao.net.Repository.Interface;
 using Microsoft.EntityFrameworkCore;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Baibaocao.net.Repository
 {
@@ -77,7 +79,7 @@ namespace Baibaocao.net.Repository
                         BookID = ld.BookID,
                         ActualReturnDate = ld.ActualReturnDate,
                         ReturnCondition = ld.ReturnCondition,
-                        ReturnedBy = ld.ReturnedBy,
+                        Employeeid = ld.Employeeid,
                         Fine = ld.Fine
                     });
                 }
@@ -120,7 +122,7 @@ namespace Baibaocao.net.Repository
                 {
                     detail.ActualReturnDate = actualReturnDate.Date;
                     detail.ReturnCondition = string.IsNullOrWhiteSpace(returnCondition) ? "Tốt" : returnCondition.Trim();
-                    detail.ReturnedBy = employeeId;
+                    detail.Employeeid = employeeId;
                 }
 
                 if (loan.LoanDetails.All(ld => ld.ActualReturnDate.HasValue))
@@ -135,7 +137,10 @@ namespace Baibaocao.net.Repository
         public List<Employee> findAllEmployee()
         {
             using (var db = new LibraryContext())
-                return db.Employees.AsNoTracking().Where(e => e.Status == 1).OrderBy(e => e.Id).ToList();
+                return db.Employees.AsNoTracking()
+                        .Where(e => e.Status == EmployeeStatus.DangLamViec)
+                        .OrderBy(e => e.Id)
+                        .ToList();
         }
 
         public List<Reader> findAllReader()
@@ -148,6 +153,67 @@ namespace Baibaocao.net.Repository
         {
             using (var db = new LibraryContext())
                 return db.Books.AsNoTracking().OrderBy(b => b.Id).ToList();
+        }
+        public int CountBorrowing()
+        {
+            using (var context = new LibraryContext())
+            {
+                return context.LoanDetails
+                    .Where(d => d.ActualReturnDate == null)
+                    .Select(d => d.LoanID)
+                    .Distinct()
+                    .Count();
+            }
+        }
+
+        public int CountReturned()
+        {
+            using (var context = new LibraryContext())
+            {
+                return context.LoanDetails.Count(d => d.ActualReturnDate != null);
+            }
+        }
+
+        public int SumFine()
+        {
+            using (var context = new LibraryContext())
+            {
+                return context.LoanDetails.Sum(d => (int?)d.Fine) ?? 0;
+            }
+        }
+        public int CountOverdue()
+        {
+            using (var context = new LibraryContext())
+            {
+                var today = DateTime.Today;
+                return context.LoanDetails
+                    .Where(d => d.ActualReturnDate == null && d.Loan!.DueDate < today)
+                    .Select(d => d.LoanID)
+                    .Distinct()
+                    .Count();
+            }
+        }
+        public List<LoanDTO> GetRecent(int top)
+        {
+            using (var context = new LibraryContext())
+            {
+                var today = DateTime.Today;
+
+                return context.Loans
+                    .OrderByDescending(l => l.Id)
+                    .Take(top)
+                    .Select(l => new LoanDTO
+                    {
+                        Ma = l.Id,
+                        DocGia = l.Reader.FullName,
+                        NgayMuon = l.BorrowDate,
+                        HanTra = l.DueDate,
+                        TrangThai = context.LoanDetails.Any(d => d.LoanID == l.Id && d.ActualReturnDate == null)
+                            ? (l.DueDate < today ? "Quá hạn" : "Đang mượn")
+                            : "Đã trả"
+                    })
+                    .ToList();
+            }
         }
     }
 }

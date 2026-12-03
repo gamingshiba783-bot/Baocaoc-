@@ -1,6 +1,7 @@
-using System.Collections.Generic;
-using Baibaocao.net.Model.SearchBuilder;
 using Baibaocao.net.Model.DTO;
+using Baibaocao.net.Model.SearchBuilder;
+using Baibaocao.net.Repository;
+using System.Collections.Generic;
 
 namespace Baibaocao.net.Service.InterfaceService
 {
@@ -10,5 +11,6 @@ namespace Baibaocao.net.Service.InterfaceService
         void Add(ReaderDTO readerDTO);
         void Update(ReaderDTO readerDTO);
         void Delete(int id);
+        int Count();                                 
     }
 }

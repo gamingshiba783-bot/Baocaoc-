@@ -1,4 +1,5 @@
-﻿using System.ComponentModel;
+﻿using Baibaocao.net.Controller;
+using System.ComponentModel;
 using System.Data;
 
 namespace Baibaocao.net
@@ -11,15 +12,76 @@ namespace Baibaocao.net
         private Button btnMore = null!;
         public event EventHandler? ViewMoreClicked;
 
+        private readonly BookController bookController = new BookController();
+        private readonly ReaderController readerController = new ReaderController();
+        private readonly LoanController loanController = new LoanController();
+
         public DashboardControl()
         {
+            Dock = DockStyle.Fill;
+            BackColor = UiTheme.Background;
+            Font = new Font("Segoe UI", 10F);
+
             BuildUi();
+
             Load += (s, e) =>
             {
                 if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
-                LoadSampleData(); 
+                RefreshData();
             };
         }
+        public void RefreshData()
+        {
+            if (LicenseManager.UsageMode == LicenseUsageMode.Designtime) return;
+            LoadStats();
+            LoadRecentLoans();
+        }
+
+        private void LoadStats()
+        {
+            try
+            {
+                lblBooks.Text = bookController.Count().ToString();
+                lblReaders.Text = readerController.Count().ToString();
+                lblBorrowing.Text = loanController.CountBorrowing().ToString();
+                lblOverdue.Text = loanController.CountOverdue().ToString();
+                lblFine.Text = loanController.SumFine().ToString("N0");
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.InnerException?.Message ?? ex.Message,
+                    "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void LoadRecentLoans()
+        {
+            try
+            {
+                var list = loanController.GetRecent(5);
+
+                var dt = new DataTable();
+                dt.Columns.Add("MaPhieu", typeof(int));
+                dt.Columns.Add("DocGia", typeof(string));
+                dt.Columns.Add("NgayMuon", typeof(string));
+                dt.Columns.Add("HanTra", typeof(string));
+                dt.Columns.Add("TrangThai", typeof(string));
+
+                foreach (var l in list)
+                    dt.Rows.Add(l.Ma, l.DocGia,
+                        l.NgayMuon.ToString("yyyy-MM-dd"),
+                        l.HanTra.ToString("yyyy-MM-dd"),
+                        l.TrangThai);
+
+                SetRecentLoans(dt);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.InnerException?.Message ?? ex.Message,
+                    "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
         public void SetStats(int books, int readers, int borrowing, int overdue, decimal fine)
         {
             lblBooks.Text = books.ToString();
@@ -35,29 +97,10 @@ namespace Baibaocao.net
             SetupGrid();
         }
 
-        private void LoadSampleData()
-        {
-            SetStats(10, 5, 6, 2, 110);
-
-            var dt = new DataTable();
-            dt.Columns.Add("MaPhieu", typeof(int));
-            dt.Columns.Add("DocGia", typeof(string));
-            dt.Columns.Add("NgayMuon", typeof(string));
-            dt.Columns.Add("HanTra", typeof(string));
-            dt.Columns.Add("TrangThai", typeof(string));
-            dt.Rows.Add(17, "Tran Thi Binh", "2026-11-30", "2026-12-01", "Quá hạn");
-            dt.Rows.Add(15, "Pham Thi Dung", "2026-11-28", "2026-11-29", "Quá hạn");
-            dt.Rows.Add(16, "Hoang Van Em", "2026-11-27", "2026-11-29", "Quá hạn");
-            dt.Rows.Add(14, "Pham Thi Dung", "2026-11-18", "2026-12-02", "Đang mượn");
-            dt.Rows.Add(11, "Nguyen Van An", "2026-11-15", "2026-11-30", "Quá hạn");
-            SetRecentLoans(dt);
-        }
         private void BuildUi()
         {
-            Dock = DockStyle.Fill;
-            BackColor = UiTheme.Background;
-            Font = new Font("Segoe UI", 10F);
             Padding = new Padding(10);
+
             var tblCards = new TableLayoutPanel
             {
                 Dock = DockStyle.Top,
@@ -95,8 +138,8 @@ namespace Baibaocao.net
             UiTheme.StyleGrid(dgv);
             dgv.CellFormatting += Dgv_CellFormatting;
 
-            pnlRecent.Controls.Add(dgv);      
-            pnlRecent.Controls.Add(pnlHead);  
+            pnlRecent.Controls.Add(dgv);
+            pnlRecent.Controls.Add(pnlHead);
             Controls.Add(pnlRecent);
             Controls.Add(new Panel { Dock = DockStyle.Top, Height = 16 });
             Controls.Add(tblCards);

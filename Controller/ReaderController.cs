@@ -27,5 +27,6 @@ namespace Baibaocao.net.Controller
         {
             service.Delete(id);
         }
+        public int Count() => service.Count();
     }
 }

@@ -14,5 +14,6 @@ namespace Baibaocao.net.Service.InterfaceService
         void Update(EmployeeDTO employeeDTO);
         void Delete(int id);
         List<Role> findAllRole();
+        EmployeeDTO Login(string code, string password);
     }
 }

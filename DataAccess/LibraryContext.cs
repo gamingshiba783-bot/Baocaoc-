@@ -19,6 +19,8 @@ namespace Baibaocao.net.DataAccess
 
         public DbSet<Employee> Employees { get; set; }
         public DbSet<Role> Roles { get; set; }
+        public DbSet<Loan> Loans { get; set; }
+        public DbSet<LoanDetail> LoanDetails { get; set; }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
@@ -34,6 +36,8 @@ namespace Baibaocao.net.DataAccess
             modelBuilder.Entity<BookCategory>().ToTable("bookcategory");
             modelBuilder.Entity<Reader>().ToTable("reader");
             modelBuilder.Entity<Account>().ToTable("account");
+            modelBuilder.Entity<Loan>().ToTable("loan");
+            modelBuilder.Entity<LoanDetail>().ToTable("loandetail");
 
             modelBuilder.Entity<Book>().HasOne(b => b.Publisher).WithMany(p => p.Books).HasForeignKey(b => b.PublisherID);
 
@@ -42,6 +46,15 @@ namespace Baibaocao.net.DataAccess
 
             modelBuilder.Entity<BookCategory>().HasOne(x => x.Book).WithMany(b => b.BookCategories).HasForeignKey(x => x.BookID);
             modelBuilder.Entity<BookCategory>().HasOne(x => x.Category).WithMany(c => c.bookCategories).HasForeignKey(x => x.CategoryID);
+            modelBuilder.Entity<LoanDetail>(entity =>
+            {
+                entity.ToTable("loandetail");
+
+                entity.HasKey(x => x.Id);
+
+                entity.Property(x => x.Employeeid)
+                      .HasColumnName("ReturnedBy");
+            });
             modelBuilder.Entity<Employee>(entity =>
             {
                 entity.ToTable("employee");

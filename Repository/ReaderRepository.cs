@@ -73,5 +73,12 @@ namespace Baibaocao.net.Repository
                 }
             }
         }
+        public int Count()
+        {
+            using (var context = new LibraryContext()) 
+            {
+                return context.Readers.Count();
+            }
+        }
     }
 }

@@ -6,7 +6,7 @@ namespace Baibaocao.net
 {
     public partial class LoginForm : Form
     {
-        private readonly AccountController accountController = new AccountController();
+        private readonly EmployeeController employeeController = new EmployeeController();
         public LoginForm()
         {
             InitializeComponent();
@@ -17,9 +17,9 @@ namespace Baibaocao.net
         {
             try
             {
-                var user = accountController.Login(txtTenDangNhap.Text, txtMatKhau.Text);
+                var user = employeeController.Login(txtTenDangNhap.Text, txtMatKhau.Text);
                 Session.CurrentUser = user;
-                DialogResult = DialogResult.OK; 
+                DialogResult = DialogResult.OK;
                 Close();
             }
             catch (Exception ex)

@@ -61,9 +61,6 @@ namespace Baibaocao.net.Repository
         {
             using (var db = new LibraryContext())
             {
-                // Chỉ cần gán RoleID.
-                // Không cần Attach employee.Role.
-
                 db.Employees.Add(employee);
                 db.SaveChanges();
             }
@@ -115,6 +112,16 @@ namespace Baibaocao.net.Repository
                     .AsNoTracking()
                     .OrderBy(x => x.Id)
                     .ToList();
+            }
+        }
+        public Employee? FindByCode(string code)
+        {
+            using (var db = new LibraryContext())
+            {
+                return db.Employees
+                    .Include(x => x.Role)
+                    .AsNoTracking()
+                    .FirstOrDefault(x => x.Employeecode == code || x.Fullname == code);
             }
         }
     }

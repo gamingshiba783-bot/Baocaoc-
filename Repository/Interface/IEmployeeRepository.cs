@@ -13,5 +13,6 @@ namespace Baibaocao.net.Repository.Interface
         void Update(Employee employee);
         void Delete(int id);
         List<Role> findAllRole();
+        Employee? FindByCode(string code);
     }
 }

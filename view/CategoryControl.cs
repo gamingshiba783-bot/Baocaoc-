@@ -12,68 +12,47 @@ namespace Baibaocao.net.view
         private readonly CategoryController controller = new CategoryController();
         private int selectedId = 0;
 
-        private readonly Panel panelSearch = new Panel();
-        private readonly TextBox txtTimKiem = new TextBox();
-        private readonly Button btnTimKiem = new Button();
-        private readonly DataGridView dgv = new DataGridView();
-        private readonly Panel panelInput = new Panel();
-        private readonly TextBox txtTen = new TextBox();
-        private readonly Button btnThem = new Button();
-        private readonly Button btnSua = new Button();
-        private readonly Button btnXoa = new Button();
-        private readonly Button btnLamMoi = new Button();
+        private DataGridView dgv = null!;
+        private TextBox txtTimKiem = null!, txtTen = null!;
+        private Button btnThem = null!, btnSua = null!, btnXoa = null!, btnLamMoi = null!, btnTimKiem = null!;
 
         public CategoryControl()
         {
-            Size = new Size(775, 384);
             BuildUi();
             Load += (s, e) => { if (!DesignMode) RefreshData(); };
         }
 
         private void BuildUi()
         {
-            panelSearch.BackColor = SystemColors.GradientInactiveCaption;
-            panelSearch.SetBounds(4, 4, 765, 46);
+            btnThem = CatalogUi.MakeButton("＋ Thêm", UiTheme.Success, 95);
+            btnSua = CatalogUi.MakeButton("✎ Sửa", UiTheme.Warning, 90);
+            btnXoa = CatalogUi.MakeButton("✖ Xóa", UiTheme.Danger, 90);
+            btnLamMoi = CatalogUi.MakeButton("⟳ Làm mới", UiTheme.Gray, 110);
+            txtTimKiem = new TextBox { PlaceholderText = "Tìm danh mục..." };
+            btnTimKiem = CatalogUi.MakeButton("🔍 Tìm", UiTheme.Accent, 90);
 
-            txtTimKiem.PlaceholderText = "Tìm danh mục...";
-            txtTimKiem.SetBounds(10, 11, 250, 23);
+            var pnlTop = CatalogUi.MakeTopBar(new Control[] { btnThem, btnSua, btnXoa, btnLamMoi }.OfType<Button>().ToArray(),
+                                              txtTimKiem, btnTimKiem);
 
-            btnTimKiem.Text = "Tìm kiếm";
-            btnTimKiem.SetBounds(270, 8, 90, 30);
-            btnTimKiem.Click += (s, e) => RefreshData();
-            panelSearch.Controls.AddRange(new Control[] { txtTimKiem, btnTimKiem });
+            var pnlForm = CatalogUi.MakeFormPanel("Thông tin thể loại", out var tbl);
+            txtTen = new TextBox { MaxLength = 100 };
+            CatalogUi.AddRow(tbl, "Tên thể loại", txtTen);
 
-            dgv.SetBounds(4, 56, 500, 320);
+            dgv = new DataGridView { Dock = DockStyle.Fill };
+            UiTheme.StyleGrid(dgv);
+
+            CatalogUi.Assemble(this, pnlTop, pnlForm, dgv);
+
             dgv.CellClick += Dgv_CellClick;
-
-            panelInput.BackColor = SystemColors.GradientActiveCaption;
-            panelInput.SetBounds(513, 56, 255, 320);
-
-            var lblTen = new Label { Text = "Tên danh mục", AutoSize = true, Location = new Point(12, 20) };
-            txtTen.SetBounds(12, 42, 236, 23);
-            txtTen.MaxLength = 100;
-
-            btnThem.Text = "Thêm";
-            btnThem.SetBounds(12, 85, 112, 36);
-            btnThem.Click += btnThem_Click;
-
-            btnSua.Text = "Sửa";
-            btnSua.SetBounds(136, 85, 112, 36);
-            btnSua.Click += btnSua_Click;
-
-            btnXoa.Text = "Xóa";
-            btnXoa.SetBounds(12, 133, 112, 36);
-            btnXoa.Click += btnXoa_Click;
-
-            btnLamMoi.Text = "Làm mới";
-            btnLamMoi.SetBounds(136, 133, 112, 36);
+            btnTimKiem.Click += (s, e) => RefreshData();
+            btnThem.Click += (s, e) => Run(() => controller.Add(new CategoryDTO { TenDanhMuc = txtTen.Text.Trim() }));
+            btnSua.Click += (s, e) => Run(() => controller.Update(new CategoryDTO { Ma = selectedId, TenDanhMuc = txtTen.Text.Trim() }));
+            btnXoa.Click += BtnXoa_Click;
             btnLamMoi.Click += (s, e) => { txtTimKiem.Clear(); ClearForm(); RefreshData(); };
-
-            panelInput.Controls.AddRange(new Control[] { lblTen, txtTen, btnThem, btnSua, btnXoa, btnLamMoi });
-
-            Controls.Add(panelSearch);
-            Controls.Add(dgv);
-            Controls.Add(panelInput);
+            txtTimKiem.KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; RefreshData(); }
+            };
         }
 
         public void RefreshData()
@@ -81,34 +60,12 @@ namespace Baibaocao.net.view
             try
             {
                 dgv.DataSource = controller.findAll(new CategorySearchBuilder { TenDanhMuc = txtTimKiem.Text.Trim() });
-                SetupGrid();
+                CatalogUi.SetupGridBase(dgv);
+                CatalogUi.SetHeader(dgv, "Ma", "Mã", 25);
+                CatalogUi.SetHeader(dgv, "TenDanhMuc", "Tên thể loại", 100);
+                CatalogUi.SetHeader(dgv, "SoSach", "Số sách", 30);
             }
-            catch (Exception ex)
-            {
-                MessageBox.Show(ex.InnerException?.Message ?? ex.Message);
-            }
-        }
-
-        private void SetupGrid()
-        {
-            dgv.AllowUserToAddRows = false;
-            dgv.ReadOnly = true;
-            dgv.RowHeadersVisible = false;
-            dgv.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
-            dgv.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
-            dgv.BackgroundColor = Color.White;
-
-            SetHeader("Ma", "Mã", 25);
-            SetHeader("TenDanhMuc", "Tên danh mục", 100);
-            SetHeader("SoSach", "Số sách", 30);
-        }
-
-        private void SetHeader(string col, string text, float weight)
-        {
-            var c = dgv.Columns[col];
-            if (c == null) return;
-            c.HeaderText = text;
-            c.FillWeight = weight;
+            catch (Exception ex) { MessageBox.Show(ex.InnerException?.Message ?? ex.Message); }
         }
 
         private void Dgv_CellClick(object? sender, DataGridViewCellEventArgs e)
@@ -118,51 +75,27 @@ namespace Baibaocao.net.view
             selectedId = dto.Ma;
             txtTen.Text = dto.TenDanhMuc;
         }
-
-        private void btnThem_Click(object? sender, EventArgs e)
+        private void Run(Action action)
         {
             try
             {
-                controller.Add(new CategoryDTO { TenDanhMuc = txtTen.Text.Trim() });
+                action();
                 ClearForm();
                 RefreshData();
             }
             catch (Exception ex) { MessageBox.Show(ex.InnerException?.Message ?? ex.Message); }
         }
-
-        private void btnSua_Click(object? sender, EventArgs e)
+        private void BtnXoa_Click(object? sender, EventArgs e)
         {
-            try
-            {
-                controller.Update(new CategoryDTO { Ma = selectedId, TenDanhMuc = txtTen.Text.Trim() });
-                ClearForm();
-                RefreshData();
-            }
-            catch (Exception ex) { MessageBox.Show(ex.InnerException?.Message ?? ex.Message); }
+            if (selectedId == 0) { MessageBox.Show("Hãy chọn thể loại cần xóa"); return; }
+            if (MessageBox.Show("Xóa thể loại này?", "Xác nhận", MessageBoxButtons.YesNo) != DialogResult.Yes) return;
+            Run(() => controller.Delete(selectedId));
         }
-
-        private void btnXoa_Click(object? sender, EventArgs e)
-        {
-            if (selectedId == 0)
-            {
-                MessageBox.Show("Hãy chọn danh mục cần xóa");
-                return;
-            }
-            if (MessageBox.Show("Xóa danh mục này?", "Xác nhận", MessageBoxButtons.YesNo) != DialogResult.Yes)
-                return;
-            try
-            {
-                controller.Delete(selectedId);
-                ClearForm();
-                RefreshData();
-            }
-            catch (Exception ex) { MessageBox.Show(ex.InnerException?.Message ?? ex.Message); }
-        }
-
         private void ClearForm()
         {
             selectedId = 0;
             txtTen.Clear();
+            dgv.ClearSelection();
         }
     }
 }

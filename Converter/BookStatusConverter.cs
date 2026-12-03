@@ -27,7 +27,7 @@ namespace Baibaocao.net.Converter
                 NgayTra = d.ActualReturnDate,
                 TinhTrang = d.ReturnCondition ?? "",
                 TienPhat = d.Fine,
-                NhanVienNhan = d.Returner?.FullName ?? "",
+                NhanVienNhan = d.EmployeeID?.Fullname ?? "",
                 TrangThai = trangThai
             };
         }

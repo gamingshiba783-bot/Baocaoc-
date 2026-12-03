@@ -18,7 +18,7 @@ namespace Baibaocao.net.Converter
                 TenSach = d.Book?.BookTitle ?? "",
                 NgayTraThucTe = d.ActualReturnDate,
                 TinhTrangTra = d.ReturnCondition ?? "",
-                ReturnedBy = d.ReturnedBy,
+                ReturnedBy = d.Employeeid,
                 TienPhat = d.Fine
             };
         }
@@ -56,7 +56,7 @@ namespace Baibaocao.net.Converter
                 NgayTraThucTe = details.Select(x => x.ActualReturnDate).Where(d => d.HasValue).Max(),
                 TinhTrangTra = string.Join(", ", conditions),
                 TrangThai = trangThai,
-                NhanVien = l.Employee?.FullName ?? "",
+                NhanVien = l.Employee?.Fullname ?? "",
                 EmployeeId = l.EmployeeID,
                 TienPhat = details.Sum(x => x.Fine),
                 ReaderId = l.ReaderID,
@@ -94,7 +94,7 @@ namespace Baibaocao.net.Converter
                         BookID = item.BookId,
                         ActualReturnDate = item.NgayTraThucTe?.Date,
                         ReturnCondition = string.IsNullOrWhiteSpace(item.TinhTrangTra) ? null : item.TinhTrangTra.Trim(),
-                        ReturnedBy = item.ReturnedBy,
+                        Employeeid = item.ReturnedBy,
                         Fine = item.TienPhat
                     });
                 }
@@ -107,7 +107,7 @@ namespace Baibaocao.net.Converter
                     BookID = d.BookId,
                     ActualReturnDate = d.NgayTraThucTe?.Date,
                     ReturnCondition = string.IsNullOrWhiteSpace(d.TinhTrangTra) ? null : d.TinhTrangTra.Trim(),
-                    ReturnedBy = d.NgayTraThucTe.HasValue ? d.EmployeeId : (int?)null,
+                    Employeeid = d.NgayTraThucTe.HasValue ? d.EmployeeId : (int?)null,
                     Fine = d.TienPhat
                 });
             }

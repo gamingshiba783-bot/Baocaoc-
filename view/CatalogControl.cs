@@ -3,38 +3,76 @@ using System.Windows.Forms;
 
 namespace Baibaocao.net.view
 {
-    /// <summary>Trang Danh mục: gồm 3 tab con Thể loại / Tác giả / Nhà xuất bản.</summary>
     public class CatalogControl : UserControl
     {
-        private readonly TabControl tabs = new TabControl { Dock = DockStyle.Fill };
-        private readonly CategoryControl categoryControl = new CategoryControl { Dock = DockStyle.Fill };
-        private readonly AuthorControl authorControl = new AuthorControl { Dock = DockStyle.Fill };
-        private readonly PublisherControl publisherControl = new PublisherControl { Dock = DockStyle.Fill };
-
+        private readonly CategoryControl categoryControl = new CategoryControl();
+        private readonly AuthorControl authorControl = new AuthorControl();
+        private readonly PublisherControl publisherControl = new PublisherControl();
+        private Button[] tabButtons = null!;
+        private Control[] pages = null!;
+        private int current = 0;
         public CatalogControl()
         {
-            Size = new Size(783, 412);
+            Dock = DockStyle.Fill;
+            BackColor = UiTheme.Background;
+            Font = new Font("Segoe UI", 10F);
+            pages = new Control[] { categoryControl, authorControl, publisherControl };
+            var pnlTabs = new Panel { Dock = DockStyle.Top, Height = 56, BackColor = Color.White };
+            var flow = new FlowLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                Padding = new Padding(10, 9, 0, 0),
+                WrapContents = false
+            };
+            tabButtons = new[]
+            {
+                MakeTab("Thể loại", 0),
+                MakeTab("Tác giả", 1),
+                MakeTab("Nhà xuất bản", 2)
+            };
+            flow.Controls.AddRange(tabButtons);
+            pnlTabs.Controls.Add(flow);
+            var pnlContent = new Panel { Dock = DockStyle.Fill };
+            foreach (var p in pages)
+            {
+                p.Dock = DockStyle.Fill;
+                p.Visible = false;
+                pnlContent.Controls.Add(p);
+            }
+            Controls.Add(pnlContent);
+            Controls.Add(new Panel { Dock = DockStyle.Top, Height = 10 });
+            Controls.Add(pnlTabs);
 
-            var pgCategory = new TabPage("Thể loại");
-            var pgAuthor = new TabPage("Tác giả");
-            var pgPublisher = new TabPage("Nhà xuất bản");
-            pgCategory.Controls.Add(categoryControl);
-            pgAuthor.Controls.Add(authorControl);
-            pgPublisher.Controls.Add(publisherControl);
-            tabs.TabPages.AddRange(new[] { pgCategory, pgAuthor, pgPublisher });
-            tabs.SelectedIndexChanged += (s, e) => RefreshData();
-
-            Controls.Add(tabs);
+            ShowTab(0);
         }
-
+        private Button MakeTab(string text, int index)
+        {
+            var b = new Button { Text = text, Width = 140, Height = 38 };
+            UiTheme.StyleButton(b, UiTheme.Gray);
+            b.Click += (s, e) => ShowTab(index);
+            return b;
+        }
+        private void ShowTab(int index)
+        {
+            current = index;
+            for (int i = 0; i < pages.Length; i++)
+            {
+                pages[i].Visible = i == index;
+                UiTheme.StyleButton(tabButtons[i], i == index ? UiTheme.Accent : UiTheme.Gray);
+            }
+            pages[index].BringToFront();
+            RefreshData();
+        }
         public void RefreshData()
         {
-            switch (tabs.SelectedIndex)
+            if (DesignMode) return;
+            switch (current)
             {
                 case 0: categoryControl.RefreshData(); break;
                 case 1: authorControl.RefreshData(); break;
                 case 2: publisherControl.RefreshData(); break;
             }
         }
+
     }
 }

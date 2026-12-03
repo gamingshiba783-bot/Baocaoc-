@@ -1,7 +1,8 @@
-using System;
-using System.Collections.Generic;
+using Baibaocao.net.Model.DTO;
 using Baibaocao.net.Model.Entity;
 using Baibaocao.net.Model.SearchBuilder;
+using System;
+using System.Collections.Generic;
 
 namespace Baibaocao.net.Repository.Interface
 {
@@ -15,5 +16,10 @@ namespace Baibaocao.net.Repository.Interface
         List<Employee> findAllEmployee();
         List<Reader> findAllReader();
         List<Book> findAllBook();
+        int CountBorrowing();
+        int CountReturned();
+        int SumFine();
+        int CountOverdue();
+        List<LoanDTO> GetRecent(int top);
     }
 }
