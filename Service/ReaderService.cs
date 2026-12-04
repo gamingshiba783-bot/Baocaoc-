@@ -1,11 +1,12 @@
+using Baibaocao.net.Converter;
+using Baibaocao.net.Model.DTO;
+using Baibaocao.net.Model.SearchBuilder;
+using Baibaocao.net.Repository;
+using Baibaocao.net.Repository.Interface;
+using Baibaocao.net.Service.InterfaceService;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Baibaocao.net.Converter;
-using Baibaocao.net.Model.SearchBuilder;
-using Baibaocao.net.Model.DTO;
-using Baibaocao.net.Service.InterfaceService;
-using Baibaocao.net.Repository.Interface;
 
 namespace Baibaocao.net.Service
 {
@@ -56,5 +57,6 @@ namespace Baibaocao.net.Service
             if (string.IsNullOrWhiteSpace(dto.TrangThai))
                 throw new Exception("Hãy chọn trạng thái");
         }
+        public int Count() => _readerRepository.Count();
     }
 }

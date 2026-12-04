@@ -48,5 +48,9 @@ namespace Baibaocao.net.Service
             if (dto.PublisherId <= 0 || dto.AuthorId <= 0 || dto.CategoryId <= 0)
                 throw new Exception("Hãy chọn nhà xuất bản, tác giả và thể loại");
         }
+        public int Count()
+        {
+            return _bookRepository.Count();
+        }
     }
 }

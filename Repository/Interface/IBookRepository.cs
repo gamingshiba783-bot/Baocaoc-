@@ -12,5 +12,6 @@ namespace Baibaocao.net.Repository.Interface
         List<Publisher> findAllPublisher();
         List<Category> findAllCategory();
         List<Author> findAllAuthor();
+        int Count();
     }
 }

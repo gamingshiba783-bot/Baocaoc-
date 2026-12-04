@@ -14,5 +14,6 @@ namespace Baibaocao.net.Service.InterfaceService
         List<Publisher>GetPublishers();
         List<Author>GetAuthors();
         List<Category>GetCategories();
+        int Count();
     }
 }

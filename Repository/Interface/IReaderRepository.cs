@@ -9,5 +9,6 @@ namespace Baibaocao.net.Repository.Interface
         void Add(Reader reader);
         void Update(Reader reader);
         void Delete(int id);
+        int Count();
     }
 }

@@ -10,10 +10,13 @@ namespace Baibaocao.net
     public partial class ReaderControl : UserControl
     {
         private readonly ReaderController readerController = new ReaderController();
+        private ReaderController? _readerController;
+        private ReaderController ReaderController => _readerController ??= new ReaderController();
         private int selectedId = 0;
         public ReaderControl()
         {
             InitializeComponent();
+            UiTheme.StyleGrid(dgvReaders);
             Load += ReaderControl_Load;
             dgvReaders.CellClick += dgvReaders_CellClick;
             btnTimKiem.Click += btnTimKiem_Click;
