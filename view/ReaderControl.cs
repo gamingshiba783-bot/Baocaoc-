@@ -3,6 +3,7 @@ using Baibaocao.net.Model.DTO;
 using Baibaocao.net.Model.SearchBuilder;
 using System.Drawing;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Windows.Forms;
 
 namespace Baibaocao.net
@@ -153,6 +154,23 @@ namespace Baibaocao.net
         }
         private ReaderDTO ReadForm()
         {
+            var hoTen = txtHoTen.Text.Trim();
+            var sdt = txtSDT.Text.Trim();
+
+            if (hoTen.Length == 0)
+            {
+                txtHoTen.Focus();
+                throw new Exception("Vui lòng nhập họ tên độc giả.");
+            }
+            if (!Regex.IsMatch(sdt, @"^\d{10}$"))
+            {
+                txtSDT.Focus();
+                throw new Exception("Số điện thoại phải gồm đúng 10 chữ số.");
+            }
+            if (dtpNgayHetHan.Value.Date < dtpNgayDangKy.Value.Date)
+            {
+                throw new Exception("Ngày hết hạn phải sau ngày đăng ký.");
+            }
             return new ReaderDTO
             {
                 HoTen = txtHoTen.Text.Trim(),

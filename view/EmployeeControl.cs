@@ -4,6 +4,7 @@ using Baibaocao.net.Model.DTO;
 using Baibaocao.net.Model.Entity;
 using Baibaocao.net.Model.SearchBuilder;
 using System.ComponentModel;
+using System.Text.RegularExpressions;
 
 namespace Baibaocao.net
 {
@@ -285,15 +286,35 @@ namespace Baibaocao.net
             string code = txtCode.Text.Trim();
             if (code == "") code = "NV" + new Random().Next(100000, 999999);
 
+            var name = txtName.Text.Trim();
+            var phone = txtPhone.Text.Trim();
+            var email = txtEmail.Text.Trim();
+
+            if (name.Length == 0)
+            {
+                txtName.Focus();
+                throw new Exception("Vui lòng nhập tên nhân viên.");
+            }
+            if (!Regex.IsMatch(phone, @"^\d{10}$"))
+            {
+                txtPhone.Focus();
+                throw new Exception("Số điện thoại phải gồm đúng 10 chữ số.");
+            }
+            if (email.Length > 0 && !Regex.IsMatch(email, @"^[\w.+-]+@[\w-]+(\.[\w-]+)+$"))
+            {
+                txtEmail.Focus();
+                throw new Exception("Email không hợp lệ.");
+            }
+
             return new EmployeeDTO
             {
                 Employeecode = code,
-                Fullname = txtName.Text.Trim(),
+                Fullname = name,
                 Dateofbirth = dtpBirth.Value.Date,
                 Gender = cboGender.SelectedItem is Gender g ? g : Gender.Nam,
                 Address = txtAddress.Text.Trim(),
-                Phone = txtPhone.Text.Trim(),
-                Email = txtEmail.Text.Trim(),
+                Phone = phone,
+                Email = email,
                 Password = txtPassword.Text,
                 RoleId = cboRole.SelectedValue is int r ? r : 0,
                 HireDate = dtpHire.Value.Date,

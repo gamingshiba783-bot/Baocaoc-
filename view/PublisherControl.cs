@@ -1,9 +1,10 @@
-using System;
-using System.Drawing;
-using System.Windows.Forms;
 using Baibaocao.net.Controller;
 using Baibaocao.net.Model.DTO;
 using Baibaocao.net.Model.SearchBuilder;
+using System;
+using System.Drawing;
+using System.Text.RegularExpressions;
+using System.Windows.Forms;
 
 namespace Baibaocao.net.view
 {
@@ -87,13 +88,36 @@ namespace Baibaocao.net.view
             txtEmail.Text = dto.Email;
         }
 
-        private PublisherDTO ReadForm() => new PublisherDTO
+        private PublisherDTO ReadForm()
         {
-            TenNXB = txtTen.Text.Trim(),
-            DiaChi = txtDiaChi.Text.Trim(),
-            DienThoai = txtDienThoai.Text.Trim(),
-            Email = txtEmail.Text.Trim()
-        };
+            var ten = txtTen.Text.Trim();
+            var sdt = txtDienThoai.Text.Trim();
+            var email = txtEmail.Text.Trim();
+
+            if (ten.Length == 0)
+            {
+                txtTen.Focus();
+                throw new Exception("Hãy nhập tên nhà xuất bản.");
+            }
+            if (!Regex.IsMatch(sdt, @"^\d{10}$"))
+            {
+                txtDienThoai.Focus();
+                throw new Exception("Số điện thoại phải gồm đúng 10 chữ số.");
+            }
+            if (email.Length > 0 && !Regex.IsMatch(email, @"^[\w.+-]+@[\w-]+(\.[\w-]+)+$"))
+            {
+                txtEmail.Focus();
+                throw new Exception("Email không hợp lệ.");
+            }
+
+            return new PublisherDTO
+            {
+                TenNXB = ten,
+                DiaChi = txtDiaChi.Text.Trim(),
+                DienThoai = sdt,
+                Email = email
+            };
+        }
 
         private void Run(Action action)
         {
